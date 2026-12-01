@@ -1096,6 +1096,12 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
 /* the client list grows with every client who adds a module: from six on, it tightens to stay at full size */
 .enp li:nth-last-child(n+6), .enp li:nth-last-child(n+6) ~ li { padding:2px 0; font-size:12.5px; line-height:1.3; }
 
+/* menu: sections fold to their title, the current one stays open, the chapter line hides behind its title */
+.nav-section:not(.open) .nav-item, .nav-item.nav-chap { display:none; }
+.nav-section-title { cursor:pointer; display:flex; align-items:center; justify-content:space-between; }
+.nav-section-title::after { content:"›"; font-size:15px; line-height:1; transition:transform .2s; }
+.nav-section.open .nav-section-title::after { transform:rotate(90deg); }
+
   </style>
 </head>
 <body>
@@ -1115,7 +1121,7 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
     </div>
     <div class="nav-section">
       <div class="nav-section-title">Ce qu'on vend</div>
-      <div class="nav-item" data-slide="4"><span class="nav-item-number">05</span>Chapitre 1</div>
+      <div class="nav-item nav-chap" data-slide="4"><span class="nav-item-number">05</span>Chapitre 1</div>
       <div class="nav-item" data-slide="5"><span class="nav-item-number">06</span>Modules par offre</div>
       <div class="nav-item" data-slide="6"><span class="nav-item-number">07</span>Un seul module</div>
       <div class="nav-item" data-slide="7"><span class="nav-item-number">08</span>Les modules</div>
@@ -1132,12 +1138,12 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
     </div>
     <div class="nav-section">
       <div class="nav-section-title">Qui signe</div>
-      <div class="nav-item" data-slide="18"><span class="nav-item-number">19</span>Chapitre 2</div>
+      <div class="nav-item nav-chap" data-slide="18"><span class="nav-item-number">19</span>Chapitre 2</div>
       <div class="nav-item" data-slide="19"><span class="nav-item-number">20</span>Qui signe · effectif</div>
     </div>
     <div class="nav-section">
       <div class="nav-section-title">Pourquoi on perd</div>
-      <div class="nav-item" data-slide="20"><span class="nav-item-number">21</span>Chapitre 3</div>
+      <div class="nav-item nav-chap" data-slide="20"><span class="nav-item-number">21</span>Chapitre 3</div>
       <div class="nav-item" data-slide="21"><span class="nav-item-number">22</span>Où les affaires s'arrêtent</div>
       <div class="nav-item" data-slide="22"><span class="nav-item-number">23</span>Pourquoi, à chaque étape</div>
       <div class="nav-item" data-slide="23"><span class="nav-item-number">24</span>Module · DUERP</div>
@@ -1153,7 +1159,7 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
     </div>
     <div class="nav-section">
       <div class="nav-section-title">Le suivi des opportunités</div>
-      <div class="nav-item" data-slide="33"><span class="nav-item-number">34</span>Chapitre 4</div>
+      <div class="nav-item nav-chap" data-slide="33"><span class="nav-item-number">34</span>Chapitre 4</div>
       <div class="nav-item" data-slide="34"><span class="nav-item-number">35</span>Les relances</div>
       <div class="nav-item" data-slide="35"><span class="nav-item-number">36</span>L'âge des opportunités ouvertes</div>
       <div class="nav-item" data-slide="36"><span class="nav-item-number">37</span>Les opportunités ouvertes</div>
@@ -1162,7 +1168,7 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
     </div>
     <div class="nav-section">
       <div class="nav-section-title">Recommandations</div>
-      <div class="nav-item" data-slide="39"><span class="nav-item-number">40</span>Chapitre 5</div>
+      <div class="nav-item nav-chap" data-slide="39"><span class="nav-item-number">40</span>Chapitre 5</div>
       <div class="nav-item" data-slide="40"><span class="nav-item-number">41</span>Recommandations 1 à 3</div>
       <div class="nav-item" data-slide="41"><span class="nav-item-number">42</span>Recommandations 4 et 5</div>
       <div class="nav-item" data-slide="42"><span class="nav-item-number">43</span>Méthode et limites</div>
@@ -1890,6 +1896,27 @@ document.querySelectorAll(".mpanes .tp").forEach((tp) => {
   }, true);
   if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(body);
   all();
+})();
+
+// Menu: each section folds to its title and only the section of the current slide stays open. A title
+// leads to its section's first slide. The engine marks the current item active, so the fold follows it
+(function () {
+  var nav = document.querySelector('nav'), secs = [].slice.call(document.querySelectorAll('.nav-section'));
+  if (!nav || secs.length < 2) return;
+  var open = null;
+  function sync() {
+    var cur = secs.filter(function (s) { return s.querySelector('.nav-item.active'); })[0] || secs[0];
+    if (cur === open) return;
+    secs.forEach(function (s) { s.classList.toggle('open', s === cur); });
+    open = cur;
+    window.dispatchEvent(new Event('resize'));
+  }
+  secs.forEach(function (s) {
+    var t = s.querySelector('.nav-section-title'), first = s.querySelector('.nav-item');
+    if (t && first) t.addEventListener('click', function (e) { e.stopPropagation(); first.click(); });
+  });
+  new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  sync();
 })();
 </script>
 </body>
