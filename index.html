@@ -1139,6 +1139,22 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
 .ml .vx-r .e { color:var(--ay-dark); }
 .ml .vx-h { height:36px; box-sizing:border-box; align-items:center; padding-top:0; padding-bottom:0; }
 
+/* the two month tables: the salesperson and the offer each have a column */
+.ml .vx-h, .ml .vx-r { grid-template-columns:118px 104px 112px 118px 170px 84px minmax(0,1fr); gap:10px; }
+.mw .vx-h, .mw .vx-r { grid-template-columns:230px 170px minmax(0,1fr) 110px 140px; gap:12px; }
+.mw .vx-h { height:36px; box-sizing:border-box; align-items:center; padding-top:0; padding-bottom:0; }
+.mw .vx-f { height:30px; flex-wrap:nowrap; overflow:hidden; }
+#mwb { height:360px; overflow:hidden; }
+#mwb.scroll { overflow-y:auto; }
+.ml .vx-r .w, .mw .vx-r .w { color:var(--ay-text); font-size:11.5px; white-space:normal; overflow:visible; }
+.ml .vx-r .o, .mw .vx-r .o { color:var(--ay-dark); font-size:11.5px; font-weight:600; }
+.mw .vx-r > span { color:var(--ay-text); }
+.mw .vx-r .k a { color:var(--ay-primary); font-weight:700; text-decoration:none; }
+.mw .vx-r .k a:hover { text-decoration:underline; }
+.mw .vx-r .e { color:var(--ay-dark); font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.mw .vx-r .s { color:var(--ay-gray); }
+.mw .vx-r { min-height:44px; }
+
   </style>
 </head>
 <body>
@@ -1214,10 +1230,11 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
       <div class="nav-section-title">Analyse mensuelle</div>
       <div class="nav-item" data-slide="43"><span class="nav-item-number">44</span>Le mois</div>
       <div class="nav-item" data-slide="44"><span class="nav-item-number">45</span>Les pertes du mois</div>
+      <div class="nav-item" data-slide="45"><span class="nav-item-number">46</span>Les signées du mois</div>
     </div>
   </nav>
 
-  <div class="slide-counter"><span class="current">1</span>/45</div>
+  <div class="slide-counter"><span class="current">1</span>/46</div>
 
   <main class="presentation">
 <section data-name="Couverture" class="slide cover active">
@@ -1657,10 +1674,22 @@ details.why .mpanes .vq p, .mpanes .vq p { display:block; -webkit-line-clamp:uns
 <h1 class="slide-title compact"><span id="mlt">Les pertes du mois</span></h1><div class="mm-sel" data-mm-sel></div>
 <div class="vx ml">
 <div class="vx-f" id="mlf"></div>
-<div class="vx-t"><div class="vx-h"><span>Client</span><span>Loss Reason (Salesforce)</span><span>Notre lecture</span><span>Étape · demandé</span><span>Note du commercial</span></div><div id="mlb"></div></div>
+<div class="vx-t"><div class="vx-h"><span>Client</span><span>Commercial</span><span>Offre</span><span>Loss Reason (Salesforce)</span><span>Notre lecture</span><span>Étape · demandé</span><span>Note du commercial</span></div><div id="mlb"></div></div>
 <div class="vx-p"><button id="mlprev" aria-label="Page précédente">‹</button><span id="mln"></span><button id="mlnext" aria-label="Page suivante">›</button></div>
 </div>
-<p class="footnote"><b class="pop">Toutes les affaires Acciline+ clôturées sur la période choisie, nouveaux clients et clients existants.</b> Notre lecture donne la Loss Reason vers laquelle pointe la note, et ce qui manquait quand l'offre ne couvrait pas le besoin. Les personnes nommées dans les notes sont anonymisées.</p>
+<p class="footnote"><b class="pop">Toutes les pertes Acciline+ de la période choisie, nouveaux clients et clients existants.</b> Notre lecture donne la Loss Reason vers laquelle pointe la note, et ce qui manquait quand l'offre ne couvrait pas le besoin. Les personnes nommées dans les notes sont anonymisées.</p>
+</div>
+</section>
+
+<section data-name="Les signées du mois" class="slide airy">
+<div class="slide-inner insights">
+<h1 class="slide-title compact"><span id="mwt">Les signées du mois</span></h1><div class="mm-sel" data-mm-sel></div>
+<div class="vx mw">
+<div class="vx-f" id="mwf"></div>
+<div class="vx-t"><div class="vx-h"><span>Client</span><span>Commercial</span><span>Ce qui est vendu</span><span>Montant</span><span>Type</span></div><div id="mwb"></div></div>
+<div class="vx-p"><button id="mwprev" aria-label="Page précédente">‹</button><span id="mwn"></span><button id="mwnext" aria-label="Page suivante">›</button></div>
+</div>
+<p class="footnote"><b class="pop">Toutes les affaires Acciline+ signées sur la période choisie, nouveaux clients et clients existants.</b> Ce qui est vendu donne les modules de l'offre, lus dans son nom et ses lignes de produit, ou sa nature quand elle n'en nomme pas. Montant de l'affaire dans Salesforce.</p>
 </div>
 </section>
 </main>
@@ -1867,25 +1896,10 @@ document.querySelectorAll(".mpanes .tp").forEach((tp) => {
     else document.getElementById('mma').innerHTML = '<p class="mm-none">' + none + '</p>';
   }
 
-  // the loss table: filter chips, as many whole rows a page as its height holds
-  var body = document.getElementById('mlb'), fbar = document.getElementById('mlf');
-  var filter = 'Toutes', page = 0, pages = [[0, 0]], shown = '', point = null;
-  var SF = 'https://ayming.lightning.force.com/lightning/r/Opportunity/';
-  var FILTERS = ['Toutes', 'Nouveaux clients', 'Clients existants', 'À requalifier', 'Note à compléter', 'Doublons à part', 'Signées'];
-  var HEAD = { lost: ['Client', 'Loss Reason (Salesforce)', 'Notre lecture', 'Étape · demandé', 'Note du commercial'],
-               won: ['Client', 'Ce qui est vendu', 'Commercial', 'Montant', 'Type'] };
-  function rows() {
-    if (filter === 'Signées') return M.won.filter(inM).map(function (w) { return { won: true, id: w.id, client: w.client, who: w.who, offer: w.offer, seg: w.seg, kind: w.kind, eur: w.eur }; });
-    if (filter === 'Doublons à part') return M.dups.filter(inM).map(function (d) { return { client: d.client, sf: d.sf, dup: true, text: d.text, kind: '', stage: '', eur: 0 }; });
-    return M.lost.filter(inM).filter(function (r) {
-      if (filter === 'point') return point.ids.indexOf(r.id) >= 0;
-      if (filter === 'Nouveaux clients') return r.seg === 'Nouveau';
-      if (filter === 'Clients existants') return r.seg === 'Client';
-      if (filter === 'À requalifier') return r.act === 'À requalifier';
-      if (filter === 'Note à compléter') return todo(r);
-      return true;
-    });
-  }
+  // the two tables, losses and signed deals: filter chips, fixed columns, as many whole rows a page as the body holds
+  var SF = 'https://ayming.lightning.force.com/lightning/r/Opportunity/', point = null;
+  var segLab = function (v) { return v.seg === 'Nouveau' ? 'Nouveau client' : 'Client existant'; };
+  var link = function (v) { return '<span class="k" title="' + esc(v.client) + '">' + (v.id ? '<a href="' + SF + v.id + '/view" target="_blank" rel="noopener">' + esc(v.client || '·') + '</a>' : esc(v.client || '·')); };
   function reading(r) {
     if (r.dup) return '<span class="tag dup">Doublon ou mauvaise entité</span>';
     var out = '';
@@ -1896,39 +1910,73 @@ document.querySelectorAll(".mpanes .tp").forEach((tp) => {
     if (r.act === 'À requalifier' && r.why) out += '<small>' + esc(r.why) + '</small>';
     return out;
   }
-  function draw() {
-    var r = rows(), key = cur + '|' + filter;
-    if (shown !== key) {
-      body.innerHTML = r.map(function (v) {
-        return '<div class="vx-r"><span class="k" title="' + esc(v.client) + '">' + (v.id ? '<a href="' + SF + v.id + '/view" target="_blank" rel="noopener">' + esc(v.client || '·') + '</a>' : esc(v.client || '·')) + (v.who && !v.won ? '<small>' + esc(v.who) + (v.won ? '' : ' · ' + (v.seg === 'Nouveau' ? 'Nouveau client' : 'Client existant')) + '</small>' : '') + '</span>' +
-          (v.won
-            ? '<span class="c">' + esc(v.offer) + '</span><span class="rd">' + esc(v.who) + '</span><span class="e">' + eur(v.eur) + '</span><span class="t">' + esc(v.seg === 'Nouveau' ? 'Nouveau client' : 'Client existant') + '</span>'
-            : '<span class="c">' + esc(v.sf) + (v.offer ? '<small>' + esc(v.offer) + '</small>' : '') + '</span><span class="rd">' + reading(v) + '</span>' +
-              '<span class="e">' + esc(v.stage) + (v.eur ? '<small>' + eur(v.eur) + '</small>': '') + '</span>' +
-              (v.text ? '<span class="t" title="' + esc(v.text) + '">' + esc(v.text) + '</span>': '<span class="t none">Aucune note dans Salesforce</span>')) + '</div>';
-      }).join('') || '<p class="mm-none">Aucune affaire pour ce filtre.</p>';
-      shown = key; page = 0;
+  var bySeg = function (f, r) { return f === 'Nouveaux clients' ? r.seg === 'Nouveau' : f === 'Clients existants' ? r.seg === 'Client' : true; };
+  var T = {
+    lost: {
+      pre: 'ml', unit: 'pertes',
+      filters: ['Toutes', 'Nouveaux clients', 'Clients existants', 'À requalifier', 'Note à compléter', 'Doublons à part'],
+      title: function () { return 'Les pertes de ' + period(); },
+      rows: function (f) {
+        if (f === 'Doublons à part') return M.dups.filter(inM).map(function (d) { return { client: d.client, sf: d.sf, dup: true, text: d.text }; });
+        return M.lost.filter(inM).filter(function (r) {
+          if (f === 'point') return point.ids.indexOf(r.id) >= 0;
+          if (f === 'À requalifier') return r.act === 'À requalifier';
+          if (f === 'Note à compléter') return todo(r);
+          return bySeg(f, r);
+        });
+      },
+      cells: function (v) {
+        return link(v) + (v.seg ? '<small>' + segLab(v) + '</small>' : '') + '</span>' +
+          '<span class="w">' + esc(v.who || '') + '</span><span class="o">' + esc(v.offer || '') + '</span>' +
+          '<span class="c">' + esc(v.sf) + '</span><span class="rd">' + reading(v) + '</span>' +
+          '<span class="e">' + esc(v.stage || '') + (v.eur ? '<small>' + eur(v.eur) + '</small>' : '') + '</span>' +
+          (v.text ? '<span class="t" title="' + esc(v.text) + '">' + esc(v.text) + '</span>' : '<span class="t none">Aucune note dans Salesforce</span>');
+      }
+    },
+    won: {
+      pre: 'mw', unit: 'signées',
+      filters: ['Toutes', 'Nouveaux clients', 'Clients existants'],
+      title: function () { return 'Les affaires signées de ' + period(); },
+      rows: function (f) { return M.won.filter(inM).filter(function (r) { return bySeg(f, r); }); },
+      cells: function (v) {
+        return link(v) + '</span><span class="w">' + esc(v.who || '') + '</span><span class="o">' + esc(v.offer || '') + '</span>' +
+          '<span class="e">' + eur(v.eur) + '</span><span class="s">' + segLab(v) + '</span>';
+      }
     }
-    var els = [].slice.call(body.querySelectorAll('.vx-r')), H = body.clientHeight;
+  };
+  var period = function () { return cur === 'all' ? 'l\'année ' + year : MOIS[+cur.slice(5) - 1] + ' ' + cur.slice(0, 4); };
+  Object.keys(T).forEach(function (k) {
+    var t = T[k];
+    t.body = document.getElementById(t.pre + 'b'); t.fbar = document.getElementById(t.pre + 'f');
+    t.filter = 'Toutes'; t.page = 0; t.pages = [[0, 0]]; t.shown = '';
+  });
+  function draw(t) {
+    if (!t) { draw(T.lost); draw(T.won); return; }
+    if (!t.body) return;
+    var r = t.rows(t.filter), key = cur + '|' + t.filter;
+    if (t.shown !== key) {
+      t.body.innerHTML = r.map(function (v) { return '<div class="vx-r">' + t.cells(v) + '</div>'; }).join('') || '<p class="mm-none">Aucune affaire pour ce filtre.</p>';
+      t.shown = key; t.page = 0;
+    }
+    var els = [].slice.call(t.body.querySelectorAll('.vx-r')), H = t.body.clientHeight;
     if (H) {
       els.forEach(function (e) { e.style.display = ''; });
-      pages = []; var s = 0, h = 0;
+      t.pages = []; var s = 0, h = 0;
       els.forEach(function (e, i) {
         var eh = e.offsetHeight;
-        if (i > s && h + eh > H) { pages.push([s, i]); s = i; h = 0; }
+        if (i > s && h + eh > H) { t.pages.push([s, i]); s = i; h = 0; }
         h += eh;
       });
-      pages.push([s, els.length]);
+      t.pages.push([s, els.length]);
     }
-    page = Math.min(page, pages.length - 1);
-    var p = pages[page];
-    els.forEach(function (e, i) { e.style.display = i >= p[0] && i < p[1] ? '': 'none'; });
-    body.classList.toggle('scroll', p[1] - p[0] === 1 && els[p[0]] && els[p[0]].offsetHeight > H);
-    document.getElementById('mln').textContent = 'Page ' + (page + 1) + ' sur ' + pages.length + ' · ' + r.length + (filter === 'Doublons à part' ? ' doublons' : filter === 'Signées' ? ' signées' : ' pertes');
-    document.querySelector('.ml .vx-h').innerHTML = HEAD[filter === 'Signées' ? 'won' : 'lost'].map(function (h) { return '<span>' + h + '</span>'; }).join('');
-    document.getElementById('mlt').textContent = (filter === 'Signées' ? 'Les affaires signées de ' : 'Les pertes de ') + (cur === 'all' ? 'l\'année ' + year: MOIS[+cur.slice(5) - 1] + ' ' + cur.slice(0, 4)) + (filter === 'Signées' ? '' : ', raison par raison');
-    fbar.innerHTML = FILTERS.map(function (k) { return '<button data-k="' + esc(k) + '" class="' + (k === filter ? 'on': '') + '">' + esc(k) + '</button>'; }).join('') +
-      (filter === 'point' ? '<button data-k="point" class="on pt" title="' + esc(point.label) + '">' + esc(point.label) + ' ×</button>' : '');
+    t.page = Math.min(t.page, t.pages.length - 1);
+    var p = t.pages[t.page];
+    els.forEach(function (e, i) { e.style.display = i >= p[0] && i < p[1] ? '' : 'none'; });
+    t.body.classList.toggle('scroll', p[1] - p[0] === 1 && els[p[0]] && els[p[0]].offsetHeight > H);
+    document.getElementById(t.pre + 'n').textContent = 'Page ' + (t.page + 1) + ' sur ' + t.pages.length + ' · ' + r.length + (t.filter === 'Doublons à part' ? ' doublons' : ' ' + t.unit);
+    document.getElementById(t.pre + 't').textContent = t.title();
+    t.fbar.innerHTML = t.filters.map(function (f) { return '<button data-k="' + esc(f) + '" class="' + (f === t.filter ? 'on' : '') + '">' + esc(f) + '</button>'; }).join('') +
+      (t.filter === 'point' ? '<button data-k="point" class="on pt" title="' + esc(point.label) + '">' + esc(point.label) + ' ×</button>' : '');
   }
 
   var maxR = Math.max.apply(null, ['all'].concat(months).map(function (m) {
@@ -1936,24 +1984,29 @@ document.querySelectorAll(".mpanes .tp").forEach((tp) => {
   }));
   document.getElementById('mmr').style.height = (maxR * 26) + 'px';
   function all() { drawSel(); drawBrief(); draw(); }
+  var tableOf = function (el) { var x = el.closest('.ml, .mw'); return x && (x.classList.contains('ml') ? T.lost : T.won); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-mm-sel] button');
     if (b) { e.stopPropagation(); cur = b.dataset.m; all(); return; }
-    var f = e.target.closest('#mlf button');
-    if (f) { e.stopPropagation(); filter = f.dataset.k === 'point' ? 'Toutes' : f.dataset.k; draw(); return; }
+    var f = e.target.closest('.vx-f button'), t = f && tableOf(f);
+    if (t) { e.stopPropagation(); t.filter = f.dataset.k === 'point' ? 'Toutes' : f.dataset.k; draw(t); return; }
     var g = e.target.closest('.mm-go');
     if (g) {
       e.preventDefault(); e.stopPropagation();
-      var pt = AN[cur][+g.dataset.i]; point = { label: pt[0].replace(/\.$/, ''), ids: pt[2] }; filter = 'point'; draw();
+      var pt = AN[cur][+g.dataset.i]; point = { label: pt[0].replace(/\.$/, ''), ids: pt[2] }; T.lost.filter = 'point'; draw(T.lost);
       var to = [].slice.call(document.querySelectorAll('.nav-item')).filter(function (n) { return /Les pertes du mois$/.test(n.textContent); })[0];
       if (to) to.click();
       return;
     }
-    if (e.target.closest('.ml a[href], .mm a[href]')) { e.stopPropagation(); return; }
-    if (e.target.closest('#mlprev')) { e.stopPropagation(); page = Math.max(0, page - 1); draw(); }
-    if (e.target.closest('#mlnext')) { e.stopPropagation(); page = Math.min(pages.length - 1, page + 1); draw(); }
+    if (e.target.closest('.ml a[href], .mw a[href], .mm a[href]')) { e.stopPropagation(); return; }
+    var pv = e.target.closest('.vx-p button'), tp = pv && tableOf(pv);
+    if (tp) {
+      e.stopPropagation();
+      tp.page = /prev$/.test(pv.id) ? Math.max(0, tp.page - 1) : Math.min(tp.pages.length - 1, tp.page + 1);
+      draw(tp);
+    }
   }, true);
-  if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(body);
+  if (window.ResizeObserver) Object.keys(T).forEach(function (k) { if (T[k].body) new ResizeObserver(function () { draw(T[k]); }).observe(T[k].body); });
   all();
 })();
 
